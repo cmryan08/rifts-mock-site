@@ -48,11 +48,22 @@ const SITE_TYPE_OPTIONS = [
 
 function initNavigation() {
   const button = document.querySelector(".menu-toggle");
+  const links = document.querySelectorAll(".nav-links a, .brand");
   if (!button) return;
+  const closeMenu = () => {
+    document.body.classList.remove("nav-open");
+    button.setAttribute("aria-expanded", "false");
+  };
   button.addEventListener("click", () => {
     const open = !document.body.classList.contains("nav-open");
     document.body.classList.toggle("nav-open", open);
     button.setAttribute("aria-expanded", String(open));
+  });
+  links.forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
   });
 }
 
@@ -68,7 +79,7 @@ async function initModel() {
   const canvas = document.querySelector("#modelCanvas");
   if (!canvas) return;
 
-  const status = document.querySelector("#modelStatus");
+  const stage = canvas.closest(".model-stage");
   const THREE = await import("three");
   const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
   const { MTLLoader } = await import("three/addons/loaders/MTLLoader.js");
@@ -187,7 +198,7 @@ async function initModel() {
     applyFallbackMaterials(modelRoot);
     frameModel(modelRoot);
     scene.add(modelRoot);
-    if (status) status.textContent = "Rifts enclosure loaded";
+    stage?.classList.add("is-loaded");
   }
 
   function animate() {
@@ -557,6 +568,4 @@ initCalculator();
 initContact();
 initModel().catch((error) => {
   console.error(error);
-  const status = document.querySelector("#modelStatus");
-  if (status) status.textContent = "3D model failed to load";
 });
