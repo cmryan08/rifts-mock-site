@@ -376,6 +376,95 @@ section {
   margin: 0 auto;
 }
 
+/* What is it ─────────────────────────────────────────────── */
+
+.what-card {
+  width: min(100%, var(--max));
+  margin-inline: auto;
+  background: var(--card);
+  border-radius: var(--r-xl);
+  padding: clamp(28px, 4vw, 52px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+
+.what-copy .eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  background: var(--tint);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  margin-bottom: 18px;
+}
+
+.what-copy h2 {
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.what-copy p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--sub);
+  margin: 0;
+}
+
+.what-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.what-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--tint);
+  border-radius: var(--r-md);
+}
+
+.what-list li .material-symbols-outlined {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border-radius: var(--r-sm);
+  font-size: 22px;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.what-list li div {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+.what-list li div strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
 /* Why grid ──────────────────────────────────────────────── */
 
 .props {
@@ -1246,7 +1335,15 @@ section {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
+}
+
+.wrap-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: 0 0 20px;
+  max-width: 60ch;
 }
 
 table { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -1555,6 +1652,7 @@ footer .brand-foot {
   .hero-figure { aspect-ratio: 4 / 3; }
   .float-tag.tag-2 { right: 0; }
 
+  .what-card { grid-template-columns: 1fr; gap: 28px; }
   .props { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
 

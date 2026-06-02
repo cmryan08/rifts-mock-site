@@ -688,14 +688,15 @@ function initCalculator() {
 
     renderPlanPage();
 
-    // Price-freshness note under the "Available plans" heading.
+    // Price-freshness note under the "Available plans" heading (after the
+    // plain-language intro line if present).
     const plansWrap = plansGrid.closest(".plans-wrap");
     if (plansWrap && !plansWrap.querySelector(".plans-freshness")) {
-      const heading = plansWrap.querySelector("h2");
+      const anchor = plansWrap.querySelector(".wrap-intro") || plansWrap.querySelector("h2");
       const note = document.createElement("p");
       note.className = "plans-freshness";
       note.innerHTML = `Standard / renewal rates as of <strong>${PLANS_UPDATED}</strong> — not promotional intro pricing. Managed plans show their visit caps; unmanaged VPS plans are cheaper but you run the stack yourself.`;
-      if (heading) heading.insertAdjacentElement("afterend", note);
+      if (anchor) anchor.insertAdjacentElement("afterend", note);
     }
 
     resultsBox.hidden = false;
