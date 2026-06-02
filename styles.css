@@ -842,6 +842,102 @@ section {
 .hardware-save h3 { color: var(--card); font-size: 16px; font-weight: 700; }
 .hardware-save .btn-primary { background: var(--card); color: var(--ink); }
 
+/* Breakdown panel ─────────────────────────────────────── */
+
+.calc-breakdown {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.06);
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.calc-breakdown summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.calc-breakdown summary::-webkit-details-marker { display: none; }
+.calc-breakdown summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(.2,.7,.2,1);
+  font-size: 11px;
+  margin-right: 8px;
+}
+.calc-breakdown[open] summary::before { transform: rotate(90deg); }
+
+.hint-pill {
+  display: inline-block;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  background: rgba(255,255,255,0.12);
+  color: var(--card);
+  border-radius: var(--r-pill);
+  letter-spacing: 0.02em;
+}
+
+.bd-grid {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 24px;
+}
+
+.bd-grid > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.75);
+  border-bottom: 1px dashed rgba(255,255,255,0.1);
+  padding: 6px 0;
+}
+
+.bd-grid > div strong {
+  color: var(--card);
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+.bd-note {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255,255,255,0.1);
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.55;
+}
+
+/* Plan transfer overage ──────────────────────────────── */
+
+.transfer-meter.is-over {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--card);
+  border-radius: var(--r-sm);
+  padding: 3px 8px;
+  margin-left: -4px;
+}
+
+.transfer-meter { font-style: normal; }
+.is-hardware .transfer-meter.is-over { background: var(--card); color: var(--ink); }
+
+
 .spec-table-wrap, .plans-wrap {
   background: var(--card);
   border-radius: var(--r-xl);

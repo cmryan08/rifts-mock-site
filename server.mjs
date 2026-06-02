@@ -70,31 +70,77 @@ async function handleProbe(url, response) {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
+
+    // Make two requests back-to-back so we can compare uncached vs warm.
+    // The first cold request, then a warmer one — gap tells us if a CDN/proxy
+    // is in front of the origin.
     const start = Date.now();
     const result = await fetch(site, {
       signal: controller.signal,
-      headers: { "User-Agent": "Mozilla/5.0 RiftsCalculator/1.0" },
+      headers: { "User-Agent": "Mozilla/5.0 RiftsCalculator/1.0", "Cache-Control": "no-cache" },
     });
     const text = await result.text();
+    const coldMs = Date.now() - start;
+
+    const warmStart = Date.now();
+    let warmMs = coldMs;
+    try {
+      await fetch(site, {
+        signal: controller.signal,
+        headers: { "User-Agent": "Mozilla/5.0 RiftsCalculator/1.0" },
+      });
+      warmMs = Date.now() - warmStart;
+    } catch { /* keep coldMs as warm */ }
     clearTimeout(timeout);
 
-    const seconds = Math.max(0.05, Math.min(2, (Date.now() - start) / 1000 - 0.25));
+    // Detect CDNs by response headers (lower-cased by fetch).
+    const headers = result.headers;
+    const server = (headers.get("server") || "").toLowerCase();
+    const xPoweredBy = (headers.get("x-powered-by") || "").toLowerCase();
+    const cfRay = headers.get("cf-ray");
+    const cdnCache = headers.get("cdn-cache-control") || headers.get("x-cache") || "";
+    const isCloudflare = !!cfRay || /cloudflare/.test(server);
+    const isFastly = /fastly/.test(server) || /fastly/.test(cdnCache);
+    const isCdn = isCloudflare || isFastly || /akamai|cloudfront|netlify|vercel/.test(server);
+
+    // Cache hit ratio:
+    //   - With a CDN in front, sites typically see 80–90% hit at edge.
+    //   - No CDN → fall through to caller's site-type default (return undefined so
+    //     evaluateProbe uses TYPE[type].cache).
+    let c;
+    if (isCloudflare) c = 0.85;
+    else if (isCdn) c = 0.8;
+    // else: leave undefined → site-type default applies
+
+    // Backend time estimate. coldMs includes TCP+TLS+TTFB; subtract ~250ms for
+    // network setup, then clamp to a sane PHP execution range.
+    const seconds = Math.max(0.05, Math.min(2, (coldMs - 250) / 1000));
+
+    // Plugin / engine detection (per-worker RAM heuristic).
     const scripts = text.match(/<script[^>]*src=/gi)?.length || 0;
     const styles = text.match(/<link[^>]*stylesheet/gi)?.length || 0;
     const images = text.match(/<img[^>]*src=/gi)?.length || 0;
     let mMB = 64;
     if (/woocommerce/i.test(text)) mMB *= 1.6;
-    if (/elementor/i.test(text)) mMB *= 1.3;
-    if (/wordpress/i.test(text)) mMB *= 1.1;
+    if (/elementor|divi|beaver builder/i.test(text)) mMB *= 1.3;
+    if (/learndash|lifterlms|tutor lms/i.test(text)) mMB *= 1.5;
+    if (/buddypress|bbpress/i.test(text)) mMB *= 1.3;
+    if (/wordpress|wp-content/i.test(text)) mMB *= 1.1;
     if (/wp-content.*plugin/i.test(text)) mMB *= 1.2;
     const pageKB = Math.max(100, Math.min(3000, text.length / 1024 + scripts * 50 + styles * 20 + images * 100));
 
-    sendJson(response, 200, {
+    const payload = {
       t: Math.round(seconds * 100) / 100,
-      c: 0.75,
       mMB: Math.round(mMB),
       pageKB: Math.round(pageKB),
-    });
+      cloudflare: isCloudflare,
+      cdn: isCdn,
+      coldMs,
+      warmMs,
+    };
+    if (c !== undefined) payload.c = c;
+
+    sendJson(response, 200, payload);
   } catch {
     sendJson(response, 200, fallback);
   }

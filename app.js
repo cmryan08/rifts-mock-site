@@ -275,14 +275,28 @@ async function evaluateProbe(input) {
   const c = probe.c ?? type.cache;
   const mMB = probe.mMB ?? type.mMB ?? 128;
   const pageK = probe.pageKB ?? type.pageKB;
-  const peakRPS = (input.visitors / 30 / 3600) * 0.15;
-  const uncachedRPS = peakRPS * (1 - c);
-  const workers = Math.max(1, Math.ceil(uncachedRPS * t * 1.5));
 
-  let vCPU = Math.ceil(workers / 5);
-  let RAM = Math.ceil((workers * mMB) / 1024 + 0.5);
+  // Sizing constants — see README estimator notes
+  const WORKERS_PER_VCPU = 4;        // safer than 5 on ARM/edge; still OK on x86
+  const OS_BASE_RAM_GB = 1.5;        // OS + MySQL + Redis + nginx baseline
+  const PEAK_HOUR_SHARE = 0.15;      // share of daily traffic in peak hour
+  const WORKER_HEADROOM = 1.5;       // 50% margin over Little's-Law minimum
+  const TB_IN_KB = 1024 * 1024 * 1024; // 1 TB = 1,073,741,824 KB (correct)
+
+  // Concurrency
+  const peakRPS = (input.visitors / 30 / 3600) * PEAK_HOUR_SHARE;
+  const uncachedRPS = peakRPS * (1 - c);
+  const workers = Math.max(1, Math.ceil(uncachedRPS * t * WORKER_HEADROOM));
+
+  // Hardware
+  let vCPU = Math.ceil(workers / WORKERS_PER_VCPU);
+  let RAM = Math.ceil((workers * mMB) / 1024 + OS_BASE_RAM_GB);
   let SSD = Math.ceil(10 + input.visitors / 6000);
-  let XFER = Math.ceil((input.visitors * pageK) / 1.024e9 / Math.max(0.05, 1 - c));
+  // Egress: total bytes served per month. Caching reduces ORIGIN bandwidth, not total.
+  // For a no-CDN site, all traffic is origin. For Cloudflare-fronted (c≈0.85), origin
+  // bandwidth ≈ visitors × pageKB × (1 - c). Use total visitor-weighted bytes as the
+  // conservative upper bound — that's what hosting plans actually meter.
+  let XFER = Math.ceil((input.visitors * pageK) / TB_IN_KB);
 
   const specVCPU = Number(input.currentSpecs.vCPU) || 0;
   const specRAM = Number(input.currentSpecs.RAM) || 0;
@@ -300,7 +314,10 @@ async function evaluateProbe(input) {
     && plan.SSD >= SSD
     && (plan.transfer >= XFER || plan.transfer === 0)
   ));
-  const needsDedicated = workers >= 3 || uncachedRPS > 0.1;
+  // Dedicated CPU is materially more expensive — only push users there when
+  // workload genuinely needs guaranteed core performance. Loosened thresholds
+  // keep small/medium sites on cheaper shared plans.
+  const needsDedicated = workers >= 4 || uncachedRPS > 0.15;
   let planList = candidates.length ? candidates : PLANS;
   if (needsDedicated) {
     const dedicated = planList.filter((plan) => plan.cpuType === "dedicated");
@@ -324,7 +341,22 @@ async function evaluateProbe(input) {
   plan = plan ?? PLANS[PLANS.length - 1];
   const overpay = Math.max(0, costNowNumber - plan.price);
   const savings10yr = overpay * 12 * 10;
-  return { vCPU, RAM, SSD, XFER, plan, overpay, savings10yr };
+  // Expose the math so the result UI can show "how we calculated"
+  const breakdown = {
+    visitors: input.visitors,
+    siteType: input.type,
+    t,
+    c,
+    mMB,
+    pageK,
+    peakRPS,
+    uncachedRPS,
+    workers,
+    needsDedicated,
+    probeFallback: !!probe.fallback,
+    cloudflare: !!probe.cloudflare,
+  };
+  return { vCPU, RAM, SSD, XFER, plan, overpay, savings10yr, breakdown };
 }
 
 function orderedPlans(results) {
@@ -360,8 +392,7 @@ function renderPlanCard(plan, results) {
   const price = plan.isHardware
     ? `$<span class="blurred-price">XXX</span><span class="price-suffix"> one time</span>`
     : `<span class="price-amount">$${plan.price}</span><span class="price-suffix">/mo</span>`;
-  const transferLabel = plan.isHardware ? "Unlimited Transfer" : `${plan.transfer} TB Transfer`;
-  const cpuTypeLabel = plan.cpuType.replace("PaaS", "PaaS");
+  const cpuTypeLabel = plan.cpuType;
   const tooltip = `
     <span class="cpu-info" tabindex="0" aria-label="CPU type explainer">
       <span class="cpu-info-mark" aria-hidden="true">i</span>
@@ -370,6 +401,20 @@ function renderPlanCard(plan, results) {
         <strong>Shared</strong> CPUs are split across other tenants and can throttle under load.
       </span>
     </span>`;
+
+  // Transfer-overage detection. Plans with transfer===0 either bill egress
+  // separately (GCP, Azure) or are hardware (unlimited LAN). Distinguish those.
+  let transferLine;
+  if (plan.isHardware) {
+    transferLine = `<span>Unlimited transfer</span>`;
+  } else if (plan.transfer === 0) {
+    transferLine = `<span class="transfer-meter">Transfer billed separately</span>`;
+  } else if (results.XFER > plan.transfer) {
+    transferLine = `<span class="transfer-meter is-over" title="Estimated ${results.XFER} TB/mo exceeds the ${plan.transfer} TB included transfer">${plan.transfer} TB transfer · est. ${results.XFER} TB ⚠</span>`;
+  } else {
+    transferLine = `<span>${plan.transfer} TB transfer</span>`;
+  }
+
   return `
     <article class="plan-card ${recommended ? "is-recommended" : ""} ${plan.isHardware ? "is-hardware" : ""}">
       ${plan.isHardware ? `<span class="badge animate-badge">Own for Less</span>` : ""}
@@ -379,9 +424,9 @@ function renderPlanCard(plan, results) {
       <div class="plan-price">${price}</div>
       <div class="plan-specs">
         <span class="cpu-spec">${plan.vCPU} vCPU (${cpuTypeLabel})${tooltip}</span>
-        <span>${plan.RAM} GB RAM${plan.isHardware ? " (1-16GB range)" : ""}</span>
+        <span>${plan.RAM} GB RAM${plan.isHardware ? " (1-16 GB range)" : ""}</span>
         <span>${plan.SSD} GB SSD</span>
-        <span>${transferLabel}</span>
+        ${transferLine}
       </div>
       ${plan.notes ? `<p class="plan-note">${plan.notes}</p>` : ""}
     </article>
@@ -453,10 +498,36 @@ function initCalculator() {
       ? `<h2>You could save <strong>$${results.overpay.toFixed(0)}/mo</strong> by switching to <span class="result-pill">${planName}</span>.</h2><p>Estimated 10-year savings: <strong>$${results.savings10yr.toLocaleString()}</strong></p>`
       : `<h2>You're getting a great deal. Our recommended <span class="result-pill">${planName}</span> would cost <strong>$${results.plan.price}/mo</strong>.</h2>`;
 
+    // Transparency: show the math we used.
+    const b = results.breakdown || {};
+    const probeNote = b.probeFallback
+      ? `<span class="hint-pill">Defaults used (probe unavailable)</span>`
+      : b.cloudflare
+        ? `<span class="hint-pill">Cloudflare detected → cache 85%</span>`
+        : `<span class="hint-pill">Live probe</span>`;
+    const cpuClass = b.needsDedicated ? "Dedicated CPU recommended" : "Shared CPU is fine";
+
     headline.insertAdjacentHTML("beforeend", `
+      <details class="calc-breakdown">
+        <summary>How we calculated this ${probeNote}</summary>
+        <div class="bd-grid">
+          <div><span>Peak-hour RPS</span><strong>${b.peakRPS ? b.peakRPS.toFixed(3) : "—"} req/s</strong></div>
+          <div><span>Uncached RPS hitting PHP</span><strong>${b.uncachedRPS ? b.uncachedRPS.toFixed(3) : "—"} req/s</strong></div>
+          <div><span>PHP workers needed</span><strong>${b.workers}</strong></div>
+          <div><span>Avg backend time / req</span><strong>${b.t} s</strong></div>
+          <div><span>Cache hit ratio</span><strong>${Math.round(b.c * 100)}%</strong></div>
+          <div><span>RAM per worker</span><strong>${b.mMB} MB</strong></div>
+          <div><span>Avg page size</span><strong>${b.pageK} KB</strong></div>
+          <div><span>CPU class</span><strong>${cpuClass}</strong></div>
+        </div>
+        <p class="bd-note">
+          Workers = ceil(uncached_RPS × backend_time × 1.5) · vCPU = ceil(workers / 4) · RAM = ceil(workers × MB / 1024 + 1.5 GB OS) · Transfer = visitors × page_KB / 1 TB.
+          Assumes 15% of daily traffic falls in the peak hour and 50% headroom on workers. Estimates only — measured load can differ.
+        </p>
+      </details>
       <div class="hardware-save">
         <h3>Save more by owning your hardware</h3>
-        <a class="primary-action" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">Book a Consultation</a>
+        <a class="primary-action btn-primary" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">Book a Consultation</a>
       </div>
     `);
 
@@ -505,6 +576,44 @@ function initCalculator() {
   [visitorsRange, costNow, leadEmail, hasCurrentSpecs].forEach((node) => {
     node.addEventListener("input", updateLabels);
     node.addEventListener("change", updateLabels);
+  });
+
+  // Live validation — show errors only after the user has interacted with a
+  // field (touched), so the form doesn't yell at someone the moment it loads.
+  const touched = new Set();
+  const FIELD_KEYS = ["type", "costNow", "websiteUrl", "name", "email", "vCPU", "RAM", "SSD"];
+  function liveValidate() {
+    const data = currentData();
+    const errors = validateForm(data);
+    const filtered = {};
+    for (const key of FIELD_KEYS) {
+      if (touched.has(key) && errors[key]) filtered[key] = errors[key];
+    }
+    showErrors(filtered);
+  }
+  function markTouched(key) { touched.add(key); liveValidate(); }
+  const liveBindings = {
+    siteType: "type",
+    costNow: "costNow",
+    websiteUrl: "websiteUrl",
+    leadName: "name",
+    leadEmail: "email",
+    currentVCPU: "vCPU",
+    currentRAM: "RAM",
+    currentSSD: "SSD",
+  };
+  for (const [id, key] of Object.entries(liveBindings)) {
+    const node = document.querySelector(`#${id}`);
+    if (!node) continue;
+    node.addEventListener("blur", () => markTouched(key));
+    node.addEventListener("input", () => { if (touched.has(key)) liveValidate(); });
+    if (node.tagName === "SELECT") node.addEventListener("change", () => markTouched(key));
+  }
+  hasCurrentSpecs.addEventListener("change", () => {
+    if (!hasCurrentSpecs.checked) {
+      touched.delete("vCPU"); touched.delete("RAM"); touched.delete("SSD");
+    }
+    liveValidate();
   });
 
   form.addEventListener("submit", async (event) => {
