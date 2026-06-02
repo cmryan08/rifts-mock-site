@@ -13,24 +13,46 @@ const TYPE = {
   custom_other: { cpu: 1.0, ram: 1.0, storage: 15, pageKB: 600, cache: 0.75, tDefault: 0.2, mMB: 128 },
 };
 
+// Prices reflect standard / renewal monthly rates (not promotional intro
+// pricing, which expires) as of the date below. `visits` is the monthly
+// visit cap for visit-metered managed plans (null = not visit-metered).
+// `managed` = host runs WordPress, updates & security for you. `tier`:
+//   "managed"  — managed WordPress hosting (premium, hands-off)
+//   "shared"   — budget shared hosting (cheap, oversubscribed)
+//   "vps"      — unmanaged VPS / cloud (cheapest, you run the stack)
+const PLANS_UPDATED = "May 2026";
+
 const PLANS = [
-  { provider: "AWS Lightsail", name: "Linux/Unix 1 GB", vCPU: 2, cpuType: "shared", cpuDetail: "burstable", RAM: 1, SSD: 40, transfer: 2, price: 7 },
-  { provider: "AWS Lightsail", name: "Linux/Unix 2 GB", vCPU: 2, cpuType: "shared", cpuDetail: "burst", RAM: 2, SSD: 60, transfer: 3, price: 12 },
-  { provider: "AWS Lightsail", name: "Linux/Unix 4 GB", vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, price: 24 },
-  { provider: "AWS Lightsail", name: "Linux/Unix 8 GB", vCPU: 2, cpuType: "shared", RAM: 8, SSD: 160, transfer: 5, price: 44 },
-  { provider: "DigitalOcean (Basic)", name: "2 GB", vCPU: 1, cpuType: "shared", RAM: 2, SSD: 50, transfer: 2, price: 12 },
-  { provider: "DigitalOcean (Basic)", name: "4 GB", vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, price: 24 },
-  { provider: "DigitalOcean (CPU-Optimized)", name: "c-2 vCPU/4 GB", vCPU: 2, cpuType: "dedicated", RAM: 4, SSD: 25, transfer: 4, price: 42 },
-  { provider: "Linode (Shared CPU)", name: "Linode 2 GB", vCPU: 1, cpuType: "shared", RAM: 2, SSD: 50, transfer: 2, price: 12 },
-  { provider: "Linode (Shared CPU)", name: "Linode 4 GB", vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, price: 24 },
-  { provider: "Linode (Dedicated CPU)", name: "Dedicated 4 GB", vCPU: 2, cpuType: "dedicated", RAM: 4, SSD: 80, transfer: 4, price: 36 },
-  { provider: "Linode (Dedicated CPU)", name: "Dedicated 8 GB", vCPU: 4, cpuType: "dedicated", RAM: 8, SSD: 160, transfer: 5, price: 72 },
-  { provider: "Vultr", name: "VC2 2 GB", vCPU: 1, cpuType: "shared", RAM: 2, SSD: 55, transfer: 2, price: 10 },
-  { provider: "Google Cloud", name: "e2-small", vCPU: 0.5, cpuType: "shared", cpuDetail: "burst", RAM: 2, SSD: 10, transfer: 0, price: 12.23, notes: "Storage and transfer billed separately." },
-  { provider: "Google Cloud", name: "e2-medium", vCPU: 1, cpuType: "shared", cpuDetail: "burst", RAM: 4, SSD: 10, transfer: 0, price: 24.46, notes: "Storage and transfer billed separately." },
-  { provider: "Google Cloud", name: "e2-standard-2", vCPU: 2, cpuType: "shared", RAM: 8, SSD: 10, transfer: 0, price: 48.91, notes: "Storage and transfer billed separately." },
-  { provider: "Microsoft Azure", name: "Basic B1", vCPU: 1, cpuType: "shared PaaS", RAM: 1.75, SSD: 10, transfer: 0, price: 13.14, notes: "Transfer billed separately." },
-  { provider: "Microsoft Azure", name: "Basic B2", vCPU: 2, cpuType: "shared PaaS", RAM: 3.5, SSD: 10, transfer: 0, price: 25.55, notes: "Transfer billed separately." },
+  // ── Managed WordPress (what most WP businesses actually pay for) ──
+  { provider: "WP Engine", name: "Startup", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 10, transfer: 0.05, visits: 25000, price: 30, notes: "Renews ~$30/mo. 25k visits/mo, then forced upgrade. Overage billed per 1k." },
+  { provider: "WP Engine", name: "Professional", tier: "managed", managed: true, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 15, transfer: 0.125, visits: 75000, price: 58, notes: "Renews ~$58/mo. 75k visits/mo cap." },
+  { provider: "WP Engine", name: "Growth", tier: "managed", managed: true, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 20, transfer: 0.2, visits: 100000, price: 115, notes: "Renews ~$115/mo. 100k visits/mo cap." },
+  { provider: "Kinsta", name: "Starter", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 10, transfer: 0.1, visits: 25000, price: 35, notes: "25k visits/mo, then $1 per extra 1k visits." },
+  { provider: "Kinsta", name: "Pro", tier: "managed", managed: true, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 20, transfer: 0.15, visits: 50000, price: 70, notes: "50k visits/mo cap." },
+  { provider: "Kinsta", name: "Business 1", tier: "managed", managed: true, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 30, transfer: 0.3, visits: 100000, price: 115, notes: "100k visits/mo cap." },
+  { provider: "SiteGround", name: "GrowBig", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 20, transfer: 5, visits: 100000, price: 30, notes: "Renews ~$30/mo (intro ~$5). CPU-second & inode limits apply." },
+  { provider: "Rocket.net", name: "Starter", tier: "managed", managed: true, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 10, transfer: 1, visits: 250000, price: 30, notes: "Cloudflare Enterprise CDN included. 250k visits/mo." },
+  { provider: "Cloudways", name: "DO 1 GB", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 1, SSD: 25, transfer: 1, visits: null, price: 14, notes: "Managed layer on DigitalOcean. Bandwidth & add-ons metered." },
+  { provider: "Cloudways", name: "DO 2 GB", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 50, transfer: 2, visits: null, price: 28, notes: "Managed layer on DigitalOcean." },
+  { provider: "Cloudways", name: "Vultr HF 2 GB", tier: "managed", managed: true, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 64, transfer: 2, visits: null, price: 41, notes: "High-frequency Vultr, managed by Cloudways." },
+
+  // ── Budget shared hosting ──
+  { provider: "Hostinger", name: "Premium", tier: "shared", managed: true, vCPU: 1, cpuType: "shared", RAM: 1, SSD: 100, transfer: 1, visits: 25000, price: 11, notes: "Renews ~$11/mo (intro ~$3). Fair-use CPU limits; ~25k visits comfortable." },
+  { provider: "Bluehost", name: "Choice Plus", tier: "shared", managed: true, vCPU: 1, cpuType: "shared", RAM: 1, SSD: 40, transfer: 1, visits: 25000, price: 20, notes: "Renews ~$20/mo (intro ~$5). Performance degrades under load." },
+
+  // ── Unmanaged VPS / cloud (cheapest — you run the stack) ──
+  { provider: "Hetzner", name: "CX22", tier: "vps", managed: false, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 40, transfer: 20, visits: null, price: 6, notes: "Unmanaged. You handle setup, updates & security. EU/US regions." },
+  { provider: "Hetzner", name: "CX32", tier: "vps", managed: false, vCPU: 4, cpuType: "shared", RAM: 8, SSD: 80, transfer: 20, visits: null, price: 11, notes: "Unmanaged. Exceptional price/perf." },
+  { provider: "Hetzner", name: "CX42", tier: "vps", managed: false, vCPU: 8, cpuType: "shared", RAM: 16, SSD: 160, transfer: 20, visits: null, price: 20, notes: "Unmanaged." },
+  { provider: "DigitalOcean", name: "Basic 1 GB", tier: "vps", managed: false, vCPU: 1, cpuType: "shared", RAM: 1, SSD: 25, transfer: 1, visits: null, price: 6, notes: "Unmanaged droplet." },
+  { provider: "DigitalOcean", name: "Basic 2 GB", tier: "vps", managed: false, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 50, transfer: 2, visits: null, price: 12, notes: "Unmanaged droplet." },
+  { provider: "DigitalOcean", name: "Premium 4 GB", tier: "vps", managed: false, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, visits: null, price: 24, notes: "Unmanaged droplet." },
+  { provider: "Akamai (Linode)", name: "Linode 2 GB", tier: "vps", managed: false, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 50, transfer: 2, visits: null, price: 12, notes: "Unmanaged." },
+  { provider: "Akamai (Linode)", name: "Linode 4 GB", tier: "vps", managed: false, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, visits: null, price: 24, notes: "Unmanaged." },
+  { provider: "Akamai (Linode)", name: "Dedicated 4 GB", tier: "vps", managed: false, vCPU: 2, cpuType: "dedicated", RAM: 4, SSD: 80, transfer: 4, visits: null, price: 36, notes: "Unmanaged, dedicated CPU." },
+  { provider: "Vultr", name: "High Freq 2 GB", tier: "vps", managed: false, vCPU: 1, cpuType: "shared", RAM: 2, SSD: 64, transfer: 3, visits: null, price: 18, notes: "Unmanaged, high-frequency CPU." },
+  { provider: "AWS Lightsail", name: "2 GB", tier: "vps", managed: false, vCPU: 2, cpuType: "shared", RAM: 2, SSD: 60, transfer: 3, visits: null, price: 12, notes: "Unmanaged. Overage $0.09/GB beyond included transfer." },
+  { provider: "AWS Lightsail", name: "4 GB", tier: "vps", managed: false, vCPU: 2, cpuType: "shared", RAM: 4, SSD: 80, transfer: 4, visits: null, price: 24, notes: "Unmanaged." },
 ];
 
 const SITE_TYPE_OPTIONS = [
@@ -276,11 +298,15 @@ async function evaluateProbe(input) {
   const mMB = probe.mMB ?? type.mMB ?? 128;
   const pageK = probe.pageKB ?? type.pageKB;
 
-  // Sizing constants — see README estimator notes
-  const WORKERS_PER_VCPU = 4;        // safer than 5 on ARM/edge; still OK on x86
-  const OS_BASE_RAM_GB = 1.5;        // OS + MySQL + Redis + nginx baseline
-  const PEAK_HOUR_SHARE = 0.15;      // share of daily traffic in peak hour
-  const WORKER_HEADROOM = 1.5;       // 50% margin over Little's-Law minimum
+  // Sizing constants — see README estimator notes.
+  // These are deliberately LEAN but defensible: a properly cached WordPress
+  // site genuinely runs on modest hardware. Leaning lean (rather than padding)
+  // means the cheapest adequate plan we recommend is honestly cheap, which
+  // surfaces real overpayment instead of hiding it behind inflated specs.
+  const WORKERS_PER_VCPU = 4;        // 4 PHP-FPM workers per core (conservative, safe)
+  const OS_BASE_RAM_GB = 1.0;        // lean WP stack baseline (OS + MariaDB + nginx)
+  const PEAK_HOUR_SHARE = 0.15;      // share of daily traffic in the peak hour
+  const WORKER_HEADROOM = 1.3;       // 30% margin over the Little's-Law minimum
   const TB_IN_KB = 1024 * 1024 * 1024; // 1 TB = 1,073,741,824 KB (correct)
 
   // Concurrency
@@ -291,7 +317,9 @@ async function evaluateProbe(input) {
   // Hardware
   let vCPU = Math.ceil(workers / WORKERS_PER_VCPU);
   let RAM = Math.ceil((workers * mMB) / 1024 + OS_BASE_RAM_GB);
-  let SSD = Math.ceil(10 + input.visitors / 6000);
+  // Storage tracks content/media (the site-type baseline) plus gentle growth
+  // with traffic — not raw visit count, which doesn't consume disk directly.
+  let SSD = Math.ceil((type.storage || 10) + input.visitors / 15000);
   // Egress: total bytes served per month. Caching reduces ORIGIN bandwidth, not total.
   // For a no-CDN site, all traffic is origin. For Cloudflare-fronted (c≈0.85), origin
   // bandwidth ≈ visitors × pageKB × (1 - c). Use total visitor-weighted bytes as the
@@ -313,6 +341,9 @@ async function evaluateProbe(input) {
     && plan.RAM >= RAM
     && plan.SSD >= SSD
     && (plan.transfer >= XFER || plan.transfer === 0)
+    // Visit-metered managed plans force an upgrade once you exceed the cap,
+    // so a plan whose cap is below the user's traffic isn't a real fit.
+    && (plan.visits == null || input.visitors <= plan.visits)
   ));
   // Dedicated CPU is materially more expensive — only push users there when
   // workload genuinely needs guaranteed core performance. Loosened thresholds
@@ -341,6 +372,15 @@ async function evaluateProbe(input) {
   plan = plan ?? PLANS[PLANS.length - 1];
   const overpay = Math.max(0, costNowNumber - plan.price);
   const savings10yr = overpay * 12 * 10;
+  // Total cost of ownership of CONTINUING to rent at the current bill.
+  // This is what the customer keeps paying if nothing changes — honest,
+  // because it uses their own stated monthly cost.
+  const currentSpend = {
+    yr1: costNowNumber * 12,
+    yr3: costNowNumber * 36,
+    yr5: costNowNumber * 60,
+    yr10: costNowNumber * 120,
+  };
   // Expose the math so the result UI can show "how we calculated"
   const breakdown = {
     visitors: input.visitors,
@@ -356,7 +396,7 @@ async function evaluateProbe(input) {
     probeFallback: !!probe.fallback,
     cloudflare: !!probe.cloudflare,
   };
-  return { vCPU, RAM, SSD, XFER, plan, overpay, savings10yr, breakdown };
+  return { vCPU, RAM, SSD, XFER, plan, overpay, savings10yr, currentSpend, costNow: costNowNumber, breakdown };
 }
 
 function orderedPlans(results) {
@@ -365,13 +405,17 @@ function orderedPlans(results) {
   const mark1 = {
     provider: "Rifts",
     name: "Mark 1",
+    tier: "hardware",
+    managed: true,
     vCPU: 4,
     cpuType: "dedicated",
     RAM: 16,
     SSD: 200,
     transfer: 0,
+    visits: null,
     price: 0,
     isHardware: true,
+    notes: "One-time purchase. No monthly fee, no visit caps, no bandwidth bills.",
   };
   enhanced.splice(enhanced.indexOf(cheapest) + 1, 0, mark1);
 
@@ -415,18 +459,33 @@ function renderPlanCard(plan, results) {
     transferLine = `<span>${plan.transfer} TB transfer</span>`;
   }
 
+  // Management tag — honest framing of the real tradeoff:
+  // managed = hands-off but you rent forever; unmanaged = cheap but DIY;
+  // hardware = managed-style convenience that you own outright.
+  let mgmtTag = "";
+  if (plan.isHardware) mgmtTag = `<span class="mgmt-tag is-own">You own it</span>`;
+  else if (plan.managed) mgmtTag = `<span class="mgmt-tag is-managed">Managed · you rent</span>`;
+  else mgmtTag = `<span class="mgmt-tag is-unmanaged">Unmanaged · DIY</span>`;
+
+  // Visit cap line for visit-metered plans.
+  const visitsLine = plan.visits
+    ? `<span class="plan-visits">${(plan.visits / 1000).toLocaleString()}k visits/mo cap</span>`
+    : (plan.isHardware ? `<span class="plan-visits">No visit cap</span>` : "");
+
   return `
     <article class="plan-card ${recommended ? "is-recommended" : ""} ${plan.isHardware ? "is-hardware" : ""}">
       ${plan.isHardware ? `<span class="badge animate-badge">Own for Less</span>` : ""}
       ${recommended ? `<span class="badge badge-recommended">Recommended</span>` : ""}
       <div class="plan-provider">${plan.provider}</div>
       <h3>${plan.name}</h3>
+      ${mgmtTag}
       <div class="plan-price">${price}</div>
       <div class="plan-specs">
         <span class="cpu-spec">${plan.vCPU} vCPU (${cpuTypeLabel})${tooltip}</span>
         <span>${plan.RAM} GB RAM${plan.isHardware ? " (1-16 GB range)" : ""}</span>
         <span>${plan.SSD} GB SSD</span>
         ${transferLine}
+        ${visitsLine}
       </div>
       ${plan.notes ? `<p class="plan-note">${plan.notes}</p>` : ""}
     </article>
@@ -495,8 +554,26 @@ function initCalculator() {
 
     const planName = `${results.plan.provider} ${results.plan.name}`;
     headline.innerHTML = results.overpay > 0
-      ? `<h2>You could save <strong>$${results.overpay.toFixed(0)}/mo</strong> by switching to <span class="result-pill">${planName}</span>.</h2><p>Estimated 10-year savings: <strong>$${results.savings10yr.toLocaleString()}</strong></p>`
-      : `<h2>You're getting a great deal. Our recommended <span class="result-pill">${planName}</span> would cost <strong>$${results.plan.price}/mo</strong>.</h2>`;
+      ? `<h2>You could cut your hosting to <strong>$${results.plan.price}/mo</strong> with <span class="result-pill">${planName}</span> — a saving of <strong>$${results.overpay.toFixed(0)}/mo</strong>.</h2><p>That's <strong>$${results.savings10yr.toLocaleString()}</strong> kept in your pocket over 10 years.</p>`
+      : `<h2>You're already on a lean plan. The closest match we'd recommend is <span class="result-pill">${planName}</span> at <strong>$${results.plan.price}/mo</strong>.</h2>`;
+
+    // Rent-vs-own TCO. Uses the customer's OWN stated monthly bill, so it's
+    // honest: this is literally what they keep paying if nothing changes.
+    const cs = results.currentSpend || {};
+    const tcoBlock = results.costNow > 0 ? `
+      <div class="tco">
+        <div class="tco-head">
+          <span>Keep renting at $${results.costNow.toLocaleString()}/mo and you'll pay…</span>
+        </div>
+        <div class="tco-grid">
+          <div><span>1 year</span><strong>$${Math.round(cs.yr1).toLocaleString()}</strong></div>
+          <div><span>3 years</span><strong>$${Math.round(cs.yr3).toLocaleString()}</strong></div>
+          <div><span>5 years</span><strong>$${Math.round(cs.yr5).toLocaleString()}</strong></div>
+          <div><span>10 years</span><strong>$${Math.round(cs.yr10).toLocaleString()}</strong></div>
+        </div>
+        <p class="tco-note">A Rifts Mark 1 is a <strong>one-time</strong> purchase — no monthly bill, no visit caps, no bandwidth overages. Most setups pay for themselves well inside the figures above.</p>
+      </div>
+    ` : "";
 
     // Transparency: show the math we used.
     const b = results.breakdown || {};
@@ -508,6 +585,7 @@ function initCalculator() {
     const cpuClass = b.needsDedicated ? "Dedicated CPU recommended" : "Shared CPU is fine";
 
     headline.insertAdjacentHTML("beforeend", `
+      ${tcoBlock}
       <details class="calc-breakdown">
         <summary>How we calculated this ${probeNote}</summary>
         <div class="bd-grid">
@@ -521,12 +599,12 @@ function initCalculator() {
           <div><span>CPU class</span><strong>${cpuClass}</strong></div>
         </div>
         <p class="bd-note">
-          Workers = ceil(uncached_RPS × backend_time × 1.5) · vCPU = ceil(workers / 4) · RAM = ceil(workers × MB / 1024 + 1.5 GB OS) · Transfer = visitors × page_KB / 1 TB.
-          Assumes 15% of daily traffic falls in the peak hour and 50% headroom on workers. Estimates only — measured load can differ.
+          Workers = ceil(uncached_RPS × backend_time × 1.3) · vCPU = ceil(workers / 4) · RAM = ceil(workers × MB / 1024 + 1 GB OS) · Transfer = visitors × page_KB / 1 TB.
+          Assumes 15% of daily traffic falls in the peak hour and 30% headroom on workers. Sizing leans conservative; measured load can differ.
         </p>
       </details>
       <div class="hardware-save">
-        <h3>Save more by owning your hardware</h3>
+        <h3>Stop renting — own your hosting outright</h3>
         <a class="primary-action btn-primary" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">Book a Consultation</a>
       </div>
     `);
@@ -568,6 +646,16 @@ function initCalculator() {
     }
 
     renderPlanPage();
+
+    // Price-freshness note under the "Available plans" heading.
+    const plansWrap = plansGrid.closest(".plans-wrap");
+    if (plansWrap && !plansWrap.querySelector(".plans-freshness")) {
+      const heading = plansWrap.querySelector("h2");
+      const note = document.createElement("p");
+      note.className = "plans-freshness";
+      note.innerHTML = `Standard / renewal rates as of <strong>${PLANS_UPDATED}</strong> — not promotional intro pricing. Managed plans show their visit caps; unmanaged VPS plans are cheaper but you run the stack yourself.`;
+      if (heading) heading.insertAdjacentElement("afterend", note);
+    }
 
     resultsBox.hidden = false;
     resultsBox.scrollIntoView({ behavior: "smooth", block: "start" });

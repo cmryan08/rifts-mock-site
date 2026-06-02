@@ -842,6 +842,103 @@ section {
 .hardware-save h3 { color: var(--card); font-size: 16px; font-weight: 700; }
 .hardware-save .btn-primary { background: var(--card); color: var(--ink); }
 
+/* Rent-vs-own TCO ─────────────────────────────────────── */
+
+.tco {
+  margin-top: 22px;
+  padding: 20px 22px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--r-md);
+}
+
+.tco-head {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 14px;
+}
+
+.tco-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.tco-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+
+.tco-grid > div span {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.55);
+}
+
+.tco-grid > div strong {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--card);
+  font-feature-settings: "tnum";
+}
+
+.tco-grid > div:last-child {
+  background: var(--card);
+}
+.tco-grid > div:last-child span { color: var(--muted); }
+.tco-grid > div:last-child strong { color: var(--ink); }
+
+.tco-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.7);
+}
+.tco-note strong { color: var(--card); font-weight: 700; }
+
+/* Management tag + visit cap on plan cards ────────────── */
+
+.mgmt-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  margin-bottom: 14px;
+}
+
+.mgmt-tag.is-managed { background: var(--tint); color: var(--sub); }
+.mgmt-tag.is-unmanaged { background: transparent; color: var(--muted); border: 1px solid var(--line-strong); }
+.mgmt-tag.is-own { background: var(--ink); color: var(--card); }
+
+.is-hardware .mgmt-tag.is-own { background: var(--card); color: var(--ink); }
+
+.plan-visits {
+  color: var(--muted);
+  font-size: 12px;
+}
+.is-hardware .plan-visits { color: rgba(255,255,255,0.7); }
+
+.plans-freshness {
+  margin: -8px 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.plans-freshness strong { color: var(--ink); font-weight: 700; }
+
 /* Breakdown panel ─────────────────────────────────────── */
 
 .calc-breakdown {
