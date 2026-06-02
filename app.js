@@ -571,10 +571,44 @@ function initCalculator() {
     // Rent-vs-own TCO. Uses the customer's OWN stated monthly bill, so it's
     // honest: this is literally what they keep paying if nothing changes.
     const cs = results.currentSpend || {};
+
+    // ── OWN-IT HERO ── the headline incentive: stop renting, buy once.
+    // This is the centerpiece of the result, not a footnote.
+    const rentCompare = results.costNow > 0 ? `
+        <div class="oi-compare">
+          <div class="oi-side oi-rent">
+            <span class="oi-label">Keep renting</span>
+            <span class="oi-fig">$${results.costNow.toLocaleString()}<small>/mo</small></span>
+            <span class="oi-sub">≈ $${Math.round(cs.yr5).toLocaleString()} over 5 years — and it never stops</span>
+          </div>
+          <div class="oi-vs">vs</div>
+          <div class="oi-side oi-own">
+            <span class="oi-label">Own a Mark 1</span>
+            <span class="oi-fig">$0<small>/mo</small></span>
+            <span class="oi-sub">One-time purchase · yours forever</span>
+          </div>
+        </div>` : "";
+
+    const ownItBlock = `
+      <div class="own-it">
+        <div class="own-it-copy">
+          <span class="own-it-eyebrow">The smarter move</span>
+          <h3>Stop renting. Own your hosting outright.</h3>
+          <p>Every plan above keeps billing you — month after month, forever. A <strong>Rifts Mark 1</strong> is a one-time purchase you own: no monthly fee, no visit caps, no bandwidth overages, no renewal hikes.</p>
+          ${rentCompare}
+          <a class="own-it-cta" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">See what a Mark 1 costs <span class="arrow">→</span></a>
+        </div>
+        <div class="own-it-visual" aria-hidden="true">
+          <img src="./assets/rifts-box.png" alt="" />
+          <span class="own-it-tag">Own for less</span>
+        </div>
+      </div>`;
+
+    // Supporting detail: the full multi-year renting projection.
     const tcoBlock = results.costNow > 0 ? `
       <div class="tco">
         <div class="tco-head">
-          <span>Keep renting at $${results.costNow.toLocaleString()}/mo and you'll pay…</span>
+          <span>The full picture — keep renting at $${results.costNow.toLocaleString()}/mo and you'll pay…</span>
         </div>
         <div class="tco-grid">
           <div><span>1 year</span><strong>$${Math.round(cs.yr1).toLocaleString()}</strong></div>
@@ -582,7 +616,6 @@ function initCalculator() {
           <div><span>5 years</span><strong>$${Math.round(cs.yr5).toLocaleString()}</strong></div>
           <div><span>10 years</span><strong>$${Math.round(cs.yr10).toLocaleString()}</strong></div>
         </div>
-        <p class="tco-note">A Rifts Mark 1 is a <strong>one-time</strong> purchase — no monthly bill, no visit caps, no bandwidth overages. Most setups pay for themselves well inside the figures above.</p>
       </div>
     ` : "";
 
@@ -596,6 +629,7 @@ function initCalculator() {
     const cpuClass = b.needsDedicated ? "Dedicated CPU recommended" : "Shared CPU is fine";
 
     headline.insertAdjacentHTML("beforeend", `
+      ${ownItBlock}
       ${tcoBlock}
       <details class="calc-breakdown">
         <summary>How we calculated this ${probeNote}</summary>
@@ -614,10 +648,6 @@ function initCalculator() {
           Assumes 15% of daily traffic falls in the peak hour and 30% headroom on workers. Sizing leans conservative; measured load can differ.
         </p>
       </details>
-      <div class="hardware-save">
-        <h3>Stop renting — own your hosting outright</h3>
-        <a class="primary-action btn-primary" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">Book a Consultation</a>
-      </div>
     `);
 
     specRows.innerHTML = `

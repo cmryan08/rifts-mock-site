@@ -848,6 +848,184 @@ section {
   vertical-align: 0.1em;
 }
 
+/* ── OWN-IT HERO — the headline incentive to buy outright ── */
+
+.own-it {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr;
+  gap: 8px;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+  position: relative;
+}
+
+.own-it::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.own-it-copy {
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.own-it-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--card);
+  background: var(--ink);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  margin-bottom: 16px;
+}
+
+.own-it-copy h3 {
+  font-family: var(--display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.own-it-copy > p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--sub);
+  margin: 0 0 20px;
+  max-width: 46ch;
+}
+
+.own-it-copy > p strong { color: var(--ink); font-weight: 700; }
+
+/* Rent-vs-own contrast */
+.oi-compare {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.oi-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--tint);
+}
+
+.oi-rent { opacity: 0.78; }
+
+.oi-own {
+  background: var(--ink);
+  position: relative;
+}
+
+.oi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.oi-own .oi-label { color: rgba(255,255,255,0.6); }
+
+.oi-fig {
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+  font-feature-settings: "tnum";
+}
+.oi-fig small { font-size: 0.4em; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.oi-own .oi-fig { color: var(--card); }
+.oi-own .oi-fig small { color: rgba(255,255,255,0.6); }
+
+.oi-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.oi-rent .oi-sub { color: var(--muted); }
+.oi-own .oi-sub { color: rgba(255,255,255,0.72); }
+
+.oi-vs {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.own-it-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 28px;
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--card);
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.1) inset, 0 8px 18px rgba(26,26,26,0.28);
+  transition: transform 240ms cubic-bezier(.2,.7,.2,1), box-shadow 240ms;
+}
+.own-it-cta:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.1) inset, 0 14px 28px rgba(26,26,26,0.34); }
+.own-it-cta .arrow { display: inline-block; transition: transform 240ms cubic-bezier(.2,.7,.2,1); }
+.own-it-cta:hover .arrow { transform: translateX(4px); }
+
+.own-it-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--tint);
+}
+
+.own-it-visual img {
+  width: min(82%, 220px);
+  height: auto;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,0.28));
+  animation: own-float 5s ease-in-out infinite;
+}
+
+@keyframes own-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.own-it-tag {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--card);
+  background: var(--ink);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+}
+
 .hardware-save {
   margin-top: 24px;
   padding: 20px 24px;
@@ -1384,6 +1562,12 @@ footer .brand-foot {
   .spec-grid { grid-template-columns: 1fr; }
 
   .plans-grid { grid-template-columns: 1fr; }
+
+  .own-it { grid-template-columns: 1fr; }
+  .own-it-visual { order: -1; padding: 28px 24px; }
+  .own-it-visual img { width: min(60%, 200px); }
+  .oi-compare { grid-template-columns: 1fr; gap: 8px; }
+  .oi-vs { justify-self: center; padding: 2px 0; }
 
   .foot-card { grid-template-columns: 1fr; gap: 24px; }
 
