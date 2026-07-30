@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rifts for WordPress Agencies | One Box, Cloud When Needed</title>
+    <meta
+      name="description"
+      content="Run quiet client sites on one managed box your agency owns. Add cloud capacity for busy sites and local outages."
+    />
+    <meta property="og:title" content="Most client sites are quiet. Their hosting bills aren’t." />
+    <meta
+      property="og:description"
+      content="One agency-owned box for everyday traffic, with a cloud safety net for spikes and local outages."
+    />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700,500&amp;f[]=satoshi@900,700,500,400&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="../assets/rifts-model-poster.png" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="/agencies/agencies.css" />
+  </head>
+  <body class="agency-page" data-page="agencies">
+    <header class="site-nav">
+      <div class="nav-pill">
+        <a class="brand" href="/" aria-label="Rifts home">
+          <img src="../assets/rifts-logo.png" alt="Rifts" />
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" aria-label="Agency page">
+          <a href="#savings">Savings</a>
+          <a href="#safety">Safety net</a>
+          <a href="#pilot">The pilot</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a class="ag-mobile-cta" href="#apply">Check my portfolio</a>
+        </nav>
+        <a class="nav-cta" href="#model" data-event="agency_nav_model_clicked">Check my portfolio</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="ag-hero">
+        <div class="ag-shell ag-hero-grid">
+          <div class="ag-hero-copy">
+            <span class="ag-kicker"><i aria-hidden="true"></i> For WordPress agencies with 15+ client sites</span>
+            <h1>Most client sites are quiet. <em>Their hosting bills aren’t.</em></h1>
+            <p class="ag-hero-lede">
+              Rifts runs your agency’s everyday WordPress traffic on one managed box you own. When a site gets busy—or the box can’t answer—the cloud steps in automatically.
+            </p>
+            <p class="ag-hero-plain">
+              Keep your care plans. Keep your clients. Stop buying a separate hosting allocation for every quiet site.
+            </p>
+            <div class="ag-actions">
+              <a class="ag-button ag-button-primary" href="#model" data-event="agency_hero_model_clicked">
+                See what my portfolio could save
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+              </a>
+              <a class="ag-text-link" href="#safety">How the safety net works <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="ag-hero-note">
+              <strong>$750 three-site pilot</strong>
+              <span>Fully credited if you continue</span>
+              <span>Current host stays ready</span>
+            </div>
+          </div>
+
+          <div class="ag-story-card">
+            <div class="ag-story-top">
+              <span>How your portfolio runs</span>
+              <div class="ag-mode-tabs" role="tablist" aria-label="Hosting states">
+                <button type="button" role="tab" aria-selected="true" data-mode-button="normal">Normal</button>
+                <button type="button" role="tab" aria-selected="false" data-mode-button="busy">Busy</button>
+                <button type="button" role="tab" aria-selected="false" data-mode-button="backup">Backup</button>
+              </div>
+            </div>
+
+            <div class="ag-network" id="agencyNetwork" data-mode="normal">
+              <div class="ag-sites" aria-label="Client websites">
+                <span class="ag-site ag-site-1">A</span>
+                <span class="ag-site ag-site-2">B</span>
+                <span class="ag-site ag-site-3">C</span>
+                <span class="ag-site ag-site-4">D</span>
+                <span class="ag-site ag-site-more">+20</span>
+              </div>
+
+              <div class="ag-route ag-route-local" aria-hidden="true"><i></i></div>
+              <div class="ag-route ag-route-cloud" aria-hidden="true"><i></i></div>
+
+              <div class="ag-node">
+                <span class="ag-node-state">Everyday traffic</span>
+                <img src="../assets/rifts-model-poster.png" alt="Rifts Agency Node" />
+                <strong>Your Rifts box</strong>
+              </div>
+
+              <div class="ag-cloud">
+                <svg viewBox="0 0 64 44" aria-hidden="true">
+                  <path d="M18 37h29a12 12 0 0 0 1-24 18 18 0 0 0-34-2A13 13 0 0 0 18 37Z"/>
+                </svg>
+                <strong>Cloud safety net</strong>
+                <span>Ready when needed</span>
+              </div>
+            </div>
+
+            <div class="ag-mode-messages" aria-live="polite">
+              <p data-mode-copy="normal"><strong>A normal day:</strong> quiet sites share the box your agency owns.</p>
+              <p data-mode-copy="busy" hidden><strong>A busy day:</strong> extra cloud power gives a busy site more room.</p>
+              <p data-mode-copy="backup" hidden><strong>If the box goes offline:</strong> protected sites move to the cloud safety net.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ag-shell ag-trust-rail" aria-label="Agency benefits">
+          <span>No per-site plans</span>
+          <span>Automatic cloud backup</span>
+          <span>You keep the clients</span>
+          <span>Managed by Rifts</span>
+        </div>
+      </section>
+
+      <section class="ag-section ag-comparison-section" id="savings">
+        <div class="ag-shell">
+          <div class="ag-section-intro ag-section-intro-light">
+            <span class="ag-index">01 / A different model</span>
+            <h2>A hosting bill that follows use—not site count.</h2>
+            <p>
+              Many agencies manage dozens of websites that receive only a handful of visits each day. Rifts lets those quiet sites share owned capacity, then adds cloud power where the real work happens.
+            </p>
+          </div>
+
+          <div class="ag-comparison">
+            <div class="ag-comparison-head">
+              <span>Traditional agency hosting</span>
+              <span>With Rifts</span>
+            </div>
+            <div class="ag-comparison-row">
+              <p>Price rises with every site or plan tier.</p>
+              <p>Quiet sites share the box you own.</p>
+            </div>
+            <div class="ag-comparison-row">
+              <p>Pay for unused room every month.</p>
+              <p>Add extra room when traffic rises.</p>
+            </div>
+            <div class="ag-comparison-row">
+              <p>Upgrade permanently for a short spike.</p>
+              <p>Scale back down when the spike passes.</p>
+            </div>
+            <div class="ag-comparison-row">
+              <p>One host carries the whole recovery plan.</p>
+              <p>The box has a separate cloud safety net.</p>
+            </div>
+          </div>
+          <p class="ag-comparison-note">No artificial site-count tier. The practical limit comes from what the sites actually use.</p>
+        </div>
+      </section>
+
+      <section class="ag-section ag-model-section" id="model">
+        <div class="ag-shell ag-model-layout">
+          <div class="ag-section-intro">
+            <span class="ag-index">02 / Your numbers</span>
+            <h2>Could one box carry most of your portfolio?</h2>
+            <p>Enter a few rough numbers. This first look is directional; the paid pilot measures the real answer.</p>
+            <ul class="ag-tick-list ag-model-points">
+              <li>About one minute</li>
+              <li>No email needed for the first result</li>
+              <li>No guaranteed-savings math</li>
+            </ul>
+          </div>
+
+          <div class="ag-model-card">
+            <form id="portfolioModel" class="ag-model-form" novalidate>
+              <div class="ag-field">
+                <label for="modelSites">WordPress sites managed</label>
+                <input id="modelSites" name="modelSites" type="number" min="1" step="1" value="24" inputmode="numeric" required />
+                <small data-model-error="modelSites"></small>
+              </div>
+              <div class="ag-field">
+                <label for="modelSuitable">Simple brochure or lead-generation sites</label>
+                <input id="modelSuitable" name="modelSuitable" type="number" min="0" step="1" value="18" inputmode="numeric" required />
+                <small data-model-error="modelSuitable"></small>
+              </div>
+              <div class="ag-field">
+                <label for="modelSpend">Current hosting and tool spend</label>
+                <div class="ag-money-input"><span>$</span><input id="modelSpend" name="modelSpend" type="number" min="1" step="1" value="550" inputmode="decimal" required /><em>/month</em></div>
+                <small data-model-error="modelSpend"></small>
+              </div>
+              <div class="ag-field">
+                <label for="modelSpikes">How often do traffic spikes happen?</label>
+                <select id="modelSpikes" name="modelSpikes" required>
+                  <option value="Rarely">Rarely</option>
+                  <option value="Occasionally" selected>Occasionally</option>
+                  <option value="Often">Often</option>
+                  <option value="Unsure">Unsure</option>
+                </select>
+              </div>
+              <button class="ag-button ag-button-primary" type="submit">Model my portfolio <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+            </form>
+
+            <div class="ag-model-result" id="portfolioModelResult" hidden tabindex="-1">
+              <div class="ag-result-top">
+                <span id="modelFitLabel">Likely a strong fit</span>
+                <strong id="modelShare">75%</strong>
+              </div>
+              <h3 id="modelHeadline">About 18 of 24 sites may suit local-first hosting.</h3>
+              <div class="ag-result-grid">
+                <div><span>Current 3-year spend</span><strong id="modelCurrentCost">$19,800</strong></div>
+                <div><span>Known Rifts base*</span><strong id="modelRiftsBase">$7,144</strong></div>
+              </div>
+              <p>*Node plus three years of Continuity. Cloud use, electricity, and optional migrations are added after the pilot measures them.</p>
+              <a class="ag-button ag-button-outline" href="#apply" id="useModelResult">Use these numbers in my fit check</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ag-section ag-safety-section" id="safety">
+        <div class="ag-shell ag-safety-layout">
+          <div class="ag-safety-copy">
+            <span class="ag-index">03 / The safety net</span>
+            <h2>The box is the home base. Not a single point of failure.</h2>
+            <p>
+              Rifts watches the box and the websites running on it. If the box, office internet, or local network stops responding, protected sites can move to their cloud copies.
+            </p>
+            <p>When everything is healthy again, the sites can return to the box in a controlled way.</p>
+            <aside>During the pilot, we test this process and measure how quickly it works for your sites.</aside>
+          </div>
+
+          <ol class="ag-safety-steps">
+            <li>
+              <span>1</span>
+              <div><h3>Rifts checks</h3><p>Is the box online? Are the sites responding?</p></div>
+            </li>
+            <li>
+              <span>2</span>
+              <div><h3>The cloud steps in</h3><p>Protected sites use cloud capacity when the box cannot serve them.</p></div>
+            </li>
+            <li>
+              <span>3</span>
+              <div><h3>The box returns</h3><p>Changes are synchronized and traffic moves back safely.</p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="ag-section ag-pilot-section" id="pilot">
+        <div class="ag-shell">
+          <div class="ag-section-intro">
+            <span class="ag-index">04 / Start small</span>
+            <h2>Prove it with three sites before moving twenty.</h2>
+            <p>
+              We choose three representative websites, run them for 45 days, and test everyday use, a busy day, backups, and the cloud safety net.
+            </p>
+          </div>
+
+          <div class="ag-pilot-card">
+            <div class="ag-pilot-price">
+              <span>Founding Agency Pilot</span>
+              <strong>$750</strong>
+              <p>One-time payment. Fully credited toward the production node if you continue.</p>
+              <div class="ag-pilot-meta"><span>3 sites</span><span>45 days</span><span>Current host stays ready</span></div>
+              <a class="ag-button ag-button-primary" href="#apply" data-event="agency_pilot_fit_clicked">Check whether my agency fits</a>
+            </div>
+            <div class="ag-pilot-list">
+              <h3>What we test</h3>
+              <ul class="ag-tick-list">
+                <li>One quiet, one typical, and one busier site</li>
+                <li>Real traffic and resource use</li>
+                <li>A controlled busy-day test</li>
+                <li>A planned test with the box offline</li>
+                <li>Backups and restoration</li>
+                <li>A written cost and suitability report</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ag-section ag-pricing-section" id="pricing">
+        <div class="ag-shell">
+          <div class="ag-section-intro">
+            <span class="ag-index">05 / If the pilot works</span>
+            <h2>Simple ownership. Flexible capacity.</h2>
+          </div>
+          <div class="ag-pricing-grid">
+            <article class="ag-price-card ag-price-card-featured">
+              <span>Agency Node</span>
+              <strong>$2,500<small> once</small></strong>
+              <p>Your $750 pilot payment is credited. Includes the configured box, the first three production sites, setup, and a recovery plan.</p>
+            </article>
+            <article class="ag-price-card">
+              <span>Rifts Continuity</span>
+              <strong>$129<small>/month</small></strong>
+              <p>Monitoring, box updates, off-site backups, recovery tests, alerts, and infrastructure support.</p>
+            </article>
+            <article class="ag-price-card">
+              <span>Cloud use</span>
+              <strong>Based on use</strong>
+              <p>Extra cloud power is added for busy sites or a local outage. Usage and protection costs are shown separately.</p>
+            </article>
+            <article class="ag-price-card">
+              <span>More migrations</span>
+              <strong>$150<small>/site</small></strong>
+              <p>Or use the documented agency migration process after the first three sites are live.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="ag-section ag-proof-section">
+        <div class="ag-shell ag-proof-layout">
+          <div class="ag-proof-visual">
+            <div class="ag-proof-status"><i aria-hidden="true"></i> Planned safety test</div>
+            <img src="../assets/rifts-box.png" alt="Rifts prototype enclosure" />
+            <div class="ag-proof-log" aria-label="Example safety test">
+              <span><time>00:00</time> Box serving pilot sites</span>
+              <span><time>00:12</time> Local problem detected</span>
+              <span><time>00:—</time> Cloud copy serving sites</span>
+            </div>
+          </div>
+          <div class="ag-proof-copy">
+            <span class="ag-index">06 / Proof over promises</span>
+            <h2>See the safety net work before you trust it.</h2>
+            <p>
+              Every founding pilot includes a planned test where the box is taken offline and the cloud copy is asked to serve the sites. The result goes into your written report.
+            </p>
+            <div class="ag-founder-note">
+              <strong>Founder-led from review to result</strong>
+              <p>Christopher reviews the portfolio, chooses the pilot sites, and stays involved through the final decision.</p>
+              <a href="mailto:hello@rifts.cloud">hello@rifts.cloud <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ag-section ag-faq-section" id="faq">
+        <div class="ag-shell ag-faq-layout">
+          <div class="ag-section-intro">
+            <span class="ag-index">07 / Common questions</span>
+            <h2>The plain-English answers.</h2>
+          </div>
+          <div class="ag-faq">
+            <details>
+              <summary>Can we add as many sites as we want?<span></span></summary>
+              <p>There is no artificial site-count plan. The real limit depends on storage, traffic, plugins, and how much protection each site needs. Quiet sites can share the box, while busier sites can use cloud capacity.</p>
+            </details>
+            <details>
+              <summary>What happens when a site suddenly gets busy?<span></span></summary>
+              <p>Rifts can add cloud capacity for that site. When traffic returns to normal, the extra capacity can scale back down.</p>
+            </details>
+            <details>
+              <summary>What happens if the box or office internet goes down?<span></span></summary>
+              <p>Rifts detects the problem and directs protected sites to their cloud copies. The pilot measures how quickly this happens before you move more sites.</p>
+            </details>
+            <details>
+              <summary>Does that mean there can never be downtime?<span></span></summary>
+              <p>No provider can honestly guarantee that every possible failure will be invisible. Rifts is designed to minimize interruptions through automatic cloud backup, and the pilot documents the actual result.</p>
+            </details>
+            <details>
+              <summary>Which WordPress sites are suitable?<span></span></summary>
+              <p>Brochure, portfolio, and lead-generation sites are the easiest fit. Stores, memberships, courses, and busy publications may need stronger cloud protection or may run cloud-first.</p>
+            </details>
+            <details>
+              <summary>Do we pay nothing for the cloud while it is idle?<span></span></summary>
+              <p>The largest cost—active computing power—can scale down. Monitoring, stored copies, and other safety services may still have a small ongoing cost. These charges are shown clearly.</p>
+            </details>
+            <details>
+              <summary>Who looks after WordPress?<span></span></summary>
+              <p>Your agency keeps responsibility for plugins, themes, content, SEO, and client requests. Rifts looks after the box, cloud capacity, backups, and hosting infrastructure.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="ag-section ag-apply-section" id="apply">
+        <div class="ag-shell ag-apply-layout">
+          <div class="ag-apply-copy">
+            <span class="ag-index">08 / Portfolio fit check</span>
+            <h2>See whether your portfolio fits.</h2>
+            <p>Get an initial answer in about 60 seconds. No site moves before a short fit call.</p>
+            <div class="ag-apply-assurances">
+              <span>Your clients stay yours</span>
+              <span>No obligation to buy the pilot</span>
+              <span>Direct reply from Christopher</span>
+            </div>
+          </div>
+
+          <form class="ag-application" id="agencyApplication" novalidate>
+            <div class="ag-form-progress" aria-label="Application progress">
+              <span class="is-active" data-progress="1"><i>1</i> Portfolio</span>
+              <span data-progress="2"><i>2</i> Sites</span>
+              <span data-progress="3"><i>3</i> Results</span>
+            </div>
+
+            <section class="ag-form-step" data-form-step="1">
+              <div class="ag-form-step-head"><span>Step 1 of 3</span><h3>Your portfolio</h3></div>
+              <div class="ag-field">
+                <label for="sitesManaged">How many WordPress sites do you manage?</label>
+                <input id="sitesManaged" name="sitesManaged" type="number" min="0" step="1" inputmode="numeric" required />
+                <small data-error-for="sitesManaged"></small>
+              </div>
+              <div class="ag-field">
+                <label for="suitableSites">How many are simple brochure or lead-generation sites?</label>
+                <input id="suitableSites" name="suitableSites" type="number" min="0" step="1" inputmode="numeric" required />
+                <small data-error-for="suitableSites"></small>
+              </div>
+              <div class="ag-field">
+                <label for="monthlySpend">Monthly hosting and related spend</label>
+                <div class="ag-money-input"><span>$</span><input id="monthlySpend" name="monthlySpend" type="number" min="0" step="1" inputmode="decimal" required /><em>/month</em></div>
+                <small data-error-for="monthlySpend"></small>
+              </div>
+              <div class="ag-field">
+                <label for="trafficPattern">How often do traffic spikes happen?</label>
+                <select id="trafficPattern" name="trafficPattern" required>
+                  <option value="">Select one</option>
+                  <option>Rarely</option>
+                  <option>Occasionally</option>
+                  <option>Often</option>
+                  <option>Unsure</option>
+                </select>
+                <small data-error-for="trafficPattern"></small>
+              </div>
+              <div class="ag-form-actions">
+                <button class="ag-button ag-button-primary" type="button" data-next-step>Continue <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+              </div>
+            </section>
+
+            <section class="ag-form-step" data-form-step="2" hidden>
+              <div class="ag-form-step-head"><span>Step 2 of 3</span><h3>Your sites</h3></div>
+              <div class="ag-field">
+                <label for="currentHosts">Who currently hosts them?</label>
+                <input id="currentHosts" name="currentHosts" placeholder="For example, WP Engine and SiteGround" required />
+                <small data-error-for="currentHosts"></small>
+              </div>
+              <fieldset class="ag-field ag-fieldset" data-fieldset="workloadFlags">
+                <legend>Do any possible pilot sites include these?</legend>
+                <div class="ag-check-grid">
+                  <label><input type="checkbox" name="workloadFlags" value="WooCommerce" /><span>Online store</span></label>
+                  <label><input type="checkbox" name="workloadFlags" value="Membership" /><span>Membership</span></label>
+                  <label><input type="checkbox" name="workloadFlags" value="LMS" /><span>Online courses</span></label>
+                  <label><input type="checkbox" name="workloadFlags" value="Publication" /><span>Busy publication</span></label>
+                  <label><input type="checkbox" name="workloadFlags" value="Regulated industry" /><span>Regulated industry</span></label>
+                  <label><input type="checkbox" name="workloadFlags" value="None of these" data-exclusive /><span>None of these</span></label>
+                </div>
+                <small data-error-for="workloadFlags"></small>
+              </fieldset>
+              <div class="ag-field">
+                <label for="nodeLocation">Where could the box live?</label>
+                <select id="nodeLocation" name="nodeLocation" required>
+                  <option value="">Select one</option>
+                  <option>Agency office</option>
+                  <option>Existing server or network location</option>
+                  <option>Unsure</option>
+                </select>
+                <small data-error-for="nodeLocation"></small>
+              </div>
+              <div class="ag-form-actions">
+                <button class="ag-button ag-button-quiet" type="button" data-prev-step>Back</button>
+                <button class="ag-button ag-button-primary" type="button" data-next-step>Continue <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+              </div>
+            </section>
+
+            <section class="ag-form-step" data-form-step="3" hidden>
+              <div class="ag-form-step-head"><span>Step 3 of 3</span><h3>Send the result</h3></div>
+              <div class="ag-field">
+                <label for="agencyNamePerson">Your name</label>
+                <input id="agencyNamePerson" name="name" autocomplete="name" required />
+                <small data-error-for="name"></small>
+              </div>
+              <div class="ag-field">
+                <label for="agencyEmail">Work email</label>
+                <input id="agencyEmail" name="email" type="email" autocomplete="email" required />
+                <small data-error-for="email"></small>
+              </div>
+              <div class="ag-field">
+                <label for="agencyCompany">Agency name</label>
+                <input id="agencyCompany" name="agencyName" autocomplete="organization" required />
+                <small data-error-for="agencyName"></small>
+              </div>
+              <div class="ag-field">
+                <label for="agencyWebsite">Agency website</label>
+                <input id="agencyWebsite" name="agencyWebsite" type="url" placeholder="https://agency.com" required />
+                <small data-error-for="agencyWebsite"></small>
+              </div>
+              <div class="ag-field ag-ack">
+                <label><input type="checkbox" name="pilotAcknowledgement" required /><span>I understand that the pilot starts with three sites and keeps our current host ready.</span></label>
+                <small data-error-for="pilotAcknowledgement"></small>
+              </div>
+              <input type="hidden" name="mainGoal" value="Better margins and flexible capacity" />
+              <div class="ag-form-actions">
+                <button class="ag-button ag-button-quiet" type="button" data-prev-step>Back</button>
+                <button class="ag-button ag-button-primary" type="submit">Send my results <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></button>
+              </div>
+              <p class="ag-form-privacy">We use this information only to review the pilot and reply. See the <a href="/privacy">Privacy Policy</a>.</p>
+            </section>
+            <div class="ag-form-status" id="agencyFormStatus" role="status" aria-live="polite" tabindex="-1"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-card">
+        <div class="col">
+          <img class="brand-foot" src="../assets/rifts-logo.png" alt="Rifts" />
+          <p>Agency-owned WordPress hosting with cloud capacity when it is needed.</p>
+          <p>© 2026 Rifts.cloud · <a href="mailto:hello@rifts.cloud">hello@rifts.cloud</a></p>
+        </div>
+        <div class="col">
+          <h4>Agency page</h4>
+          <ul><li><a href="#savings">Savings</a></li><li><a href="#safety">Safety net</a></li><li><a href="#pilot">The pilot</a></li><li><a href="#pricing">Pricing</a></li></ul>
+        </div>
+        <div class="col">
+          <h4>Connect</h4>
+          <ul><li><a href="#apply">Check my portfolio</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul>
+        </div>
+      </div>
+    </footer>
+    <script src="../app.js"></script>
+    <script src="/agencies/agencies.js"></script>
+  </body>
+</html>

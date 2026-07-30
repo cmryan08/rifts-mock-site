@@ -1,4 +1,5 @@
 node_modules/
 submissions.jsonl
+agency-applications.jsonl
 .DS_Store
 *.log
