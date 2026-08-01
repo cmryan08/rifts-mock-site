@@ -44,94 +44,20 @@ function initNetworkStory() {
   }
 }
 
-function initPortfolioModel() {
-  const form = document.querySelector("#portfolioModel");
-  const result = document.querySelector("#portfolioModelResult");
-  if (!form || !result) return;
-
-  const currency = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
-
-  const controls = {
-    sites: form.querySelector("#modelSites"),
-    suitable: form.querySelector("#modelSuitable"),
-    spend: form.querySelector("#modelSpend"),
-    spikes: form.querySelector("#modelSpikes"),
-  };
-
-  const setModelError = (field, message = "") => {
-    const target = document.querySelector(`[data-model-error="${field}"]`);
-    const control = form.elements[field];
-    if (target) target.textContent = message;
-    if (!control) return;
-    if (message) control.setAttribute("aria-invalid", "true");
-    else control.removeAttribute("aria-invalid");
-  };
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const sites = Number(controls.sites.value);
-    const suitable = Number(controls.suitable.value);
-    const spend = Number(controls.spend.value);
-    const errors = {};
-
-    if (!Number.isInteger(sites) || sites < 1) errors.modelSites = "Enter at least one site.";
-    if (!Number.isInteger(suitable) || suitable < 0) errors.modelSuitable = "Enter a whole number.";
-    if (Number.isInteger(sites) && Number.isInteger(suitable) && suitable > sites) errors.modelSuitable = "This cannot be higher than your total sites.";
-    if (!Number.isFinite(spend) || spend <= 0) errors.modelSpend = "Enter your current monthly spend.";
-
-    ["modelSites", "modelSuitable", "modelSpend"].forEach((field) => setModelError(field));
-    Object.entries(errors).forEach(([field, message]) => setModelError(field, message));
-    if (Object.keys(errors).length) {
-      form.querySelector('[aria-invalid="true"]')?.focus();
-      return;
-    }
-
-    const share = Math.round((suitable / sites) * 100);
-    const likelyFit = sites >= 15 && suitable >= 8 && spend >= 250;
-    const currentThreeYear = spend * 36;
-    const knownRiftsBase = 2500 + 129 * 36;
-
-    result.querySelector("#modelFitLabel").textContent = likelyFit ? "Likely a strong fit" : "Worth a closer look";
-    result.querySelector("#modelShare").textContent = `${share}%`;
-    result.querySelector("#modelHeadline").textContent = `About ${suitable} of ${sites} sites may suit local-first hosting.`;
-    result.querySelector("#modelCurrentCost").textContent = currency.format(currentThreeYear);
-    result.querySelector("#modelRiftsBase").textContent = currency.format(knownRiftsBase);
-    result.hidden = false;
-    result.focus({ preventScroll: true });
-    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-    result.dataset.sites = String(sites);
-    result.dataset.suitable = String(suitable);
-    result.dataset.spend = String(spend);
-    result.dataset.spikes = controls.spikes.value;
-    trackAgencyEvent("agency_portfolio_modeled", { likely_fit: likelyFit, suitable_share: share });
-  });
-
-  const useResult = document.querySelector("#useModelResult");
-  useResult?.addEventListener("click", () => {
-    if (!result.dataset.sites) return;
-    const application = document.querySelector("#agencyApplication");
-    if (!application) return;
-    application.elements.sitesManaged.value = result.dataset.sites;
-    application.elements.suitableSites.value = result.dataset.suitable;
-    application.elements.monthlySpend.value = result.dataset.spend;
-    application.elements.trafficPattern.value = result.dataset.spikes;
-    trackAgencyEvent("agency_model_result_used");
-  });
-}
-
 function initAgencyApplication() {
   const form = document.querySelector("#agencyApplication");
   if (!form) return;
 
   const status = document.querySelector("#agencyFormStatus");
   const submit = form.querySelector('button[type="submit"]');
+  const estimate = document.querySelector("#portfolioModelResult");
   const steps = [...form.querySelectorAll("[data-form-step]")];
   const progress = [...form.querySelectorAll("[data-progress]")];
+  const currency = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
   let currentStep = 1;
   let started = false;
 
@@ -184,14 +110,14 @@ function initAgencyApplication() {
 
     if (fieldNames.includes("sitesManaged")) {
       const number = Number(data.sitesManaged);
-      if (data.sitesManaged === "" || !Number.isInteger(number) || number < 0) errors.sitesManaged = "Enter a whole number.";
+      if (data.sitesManaged === "" || !Number.isInteger(number) || number < 1) errors.sitesManaged = "Enter at least one site.";
     }
     if (fieldNames.includes("suitableSites")) {
       const number = Number(data.suitableSites);
       if (data.suitableSites === "" || !Number.isInteger(number) || number < 0) errors.suitableSites = "Enter a whole number.";
       if (Number.isInteger(number) && number > Number(data.sitesManaged)) errors.suitableSites = "This cannot be higher than your total sites.";
     }
-    if (fieldNames.includes("monthlySpend") && (!data.monthlySpend || Number(data.monthlySpend) < 0)) {
+    if (fieldNames.includes("monthlySpend") && (!data.monthlySpend || Number(data.monthlySpend) <= 0)) {
       errors.monthlySpend = "Enter your current monthly spend.";
     }
     if (fieldNames.includes("trafficPattern") && !data.trafficPattern) errors.trafficPattern = "Select one option.";
@@ -221,6 +147,22 @@ function initAgencyApplication() {
 
     Object.entries(errors).forEach(([field, message]) => setError(field, message));
     return errors;
+  };
+
+  const renderEstimate = (data) => {
+    if (!estimate) return;
+    const sites = Number(data.sitesManaged);
+    const suitable = Number(data.suitableSites);
+    const spend = Number(data.monthlySpend);
+    const share = Math.round((suitable / sites) * 100);
+    const likelyFit = sites >= 15 && suitable >= 8 && spend >= 250;
+
+    estimate.querySelector("#modelFitLabel").textContent = likelyFit ? "Likely a strong fit" : "Worth a closer look";
+    estimate.querySelector("#modelShare").textContent = `${share}%`;
+    estimate.querySelector("#modelHeadline").textContent = `About ${suitable} of ${sites} sites may suit local-first hosting.`;
+    estimate.querySelector("#modelCurrentCost").textContent = currency.format(spend * 36);
+    estimate.querySelector("#modelRiftsBase").textContent = currency.format(2500 + 129 * 36);
+    trackAgencyEvent("agency_portfolio_modeled", { likely_fit: likelyFit, suitable_share: share });
   };
 
   const showStep = (number) => {
@@ -262,6 +204,7 @@ function initAgencyApplication() {
         steps[currentStep - 1].querySelector('[aria-invalid="true"]')?.focus();
         return;
       }
+      if (currentStep === 1) renderEstimate(data);
       trackAgencyEvent("agency_fit_step_completed", { step: currentStep });
       showStep(Math.min(3, currentStep + 1));
     });
@@ -293,7 +236,7 @@ function initAgencyApplication() {
     status.textContent = "";
 
     try {
-      const response = await fetch("/api/agency-application", {
+      const response = await fetch("/api/agency-applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -301,7 +244,9 @@ function initAgencyApplication() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (result.errors) Object.entries(result.errors).forEach(([field, message]) => setError(field, message));
-        throw new Error(result.error || "Submission failed");
+        const error = new Error(result.error || "Submission failed");
+        error.code = result.code;
+        throw error;
       }
       trackAgencyEvent("agency_fit_check_submitted");
       form.querySelectorAll("input, select, button").forEach((control) => {
@@ -310,13 +255,15 @@ function initAgencyApplication() {
       status.className = "ag-form-status is-success";
       status.innerHTML = "<strong>Your portfolio is in.</strong> Christopher will review the numbers and reply with an initial fit assessment or a short follow-up question.";
       status.focus();
-    } catch {
+    } catch (error) {
       trackAgencyEvent("agency_fit_check_failed");
       submit.disabled = false;
       submit.removeAttribute("aria-busy");
       submit.innerHTML = 'Send my results <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>';
       status.className = "ag-form-status is-error";
-      status.innerHTML = 'The form could not be sent. Your answers are still here. Try again or email <a href="mailto:hello@rifts.cloud?subject=Agency%20portfolio%20fit">hello@rifts.cloud</a>.';
+      status.innerHTML = error.code === "storage_not_configured"
+        ? "<strong>Submission storage is not connected yet.</strong> The calculator and API are wired, but this information has not been saved."
+        : 'The form could not be sent. Your answers are still here. Try again or email <a href="mailto:hello@rifts.cloud?subject=Agency%20portfolio%20fit">hello@rifts.cloud</a>.';
       status.focus();
     }
   });
@@ -325,5 +272,4 @@ function initAgencyApplication() {
 }
 
 initNetworkStory();
-initPortfolioModel();
 initAgencyApplication();

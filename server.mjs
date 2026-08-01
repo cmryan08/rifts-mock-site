@@ -3,10 +3,16 @@ import { appendFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  createAgencyApplicationRepository,
+  StorageNotConfiguredError,
+  validateAgencyApplication,
+} from "./backend/agency-applications.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 5188);
 const host = process.env.HOST || "127.0.0.1";
+const agencyApplications = createAgencyApplicationRepository();
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -62,54 +68,24 @@ async function handleSubmission(request, response) {
 async function handleAgencyApplication(request, response) {
   try {
     const body = JSON.parse(await readBody(request) || "{}");
-    const errors = {};
-    const required = {
-      name: "Name is required.",
-      email: "Work email is required.",
-      agencyName: "Agency name is required.",
-      agencyWebsite: "Agency website is required.",
-      sitesManaged: "Select the number of WordPress sites you manage.",
-      suitableSites: "Enter an approximate number of suitable sites.",
-      currentHosts: "Tell us which host or hosts you use.",
-      monthlySpend: "Select your monthly infrastructure spend.",
-      nodeLocation: "Select a possible node location.",
-      mainGoal: "Select your main goal.",
-    };
-    for (const [field, message] of Object.entries(required)) {
-      if (body[field] === undefined || String(body[field]).trim() === "") errors[field] = message;
-    }
-    if (body.email && !/\S+@\S+\.\S+/.test(body.email)) errors.email = "Enter a valid work email.";
-    if (body.agencyWebsite) {
-      try {
-        const agencyUrl = new URL(body.agencyWebsite);
-        if (!["http:", "https:"].includes(agencyUrl.protocol)) throw new Error("Invalid protocol");
-      } catch {
-        errors.agencyWebsite = "Enter a full website URL including https://";
-      }
-    }
-    if (body.suitableSites !== undefined && (!Number.isInteger(Number(body.suitableSites)) || Number(body.suitableSites) < 0)) {
-      errors.suitableSites = "Enter a whole number of sites.";
-    }
-    if (!Array.isArray(body.workloadFlags) || body.workloadFlags.length === 0) {
-      errors.workloadFlags = "Select at least one workload option.";
-    }
-    if (body.pilotAcknowledgement !== true) {
-      errors.pilotAcknowledgement = "Confirm the pilot and rollback requirement.";
-    }
+    const { application, errors } = validateAgencyApplication(body);
 
     if (Object.keys(errors).length) {
       sendJson(response, 400, { errors });
       return;
     }
 
-    const record = {
-      ...body,
-      type: "agency-pilot-application",
-      createdAt: new Date().toISOString(),
-    };
-    await appendFile(join(root, "agency-applications.jsonl"), `${JSON.stringify(record)}\n`, "utf8");
-    sendJson(response, 201, { ok: true });
-  } catch {
+    const saved = await agencyApplications.create(application);
+    sendJson(response, 201, { ok: true, application: saved });
+  } catch (error) {
+    if (error instanceof StorageNotConfiguredError) {
+      sendJson(response, 503, {
+        ok: false,
+        code: error.code,
+        error: "Submission storage is not connected yet.",
+      });
+      return;
+    }
     sendJson(response, 500, { error: "The application could not be saved." });
   }
 }
@@ -210,7 +186,10 @@ createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "POST" && url.pathname === "/api/agency-application") {
+  if (
+    request.method === "POST"
+    && ["/api/agency-application", "/api/agency-applications"].includes(url.pathname)
+  ) {
     await handleAgencyApplication(request, response);
     return;
   }
