@@ -142,7 +142,7 @@ function initAgencyApplication() {
       }
     }
     if (fieldNames.includes("pilotAcknowledgement") && !data.pilotAcknowledgement) {
-      errors.pilotAcknowledgement = "Confirm the three-site pilot and rollback plan.";
+      errors.pilotAcknowledgement = "Tick this box to confirm you understand the pilot.";
     }
 
     Object.entries(errors).forEach(([field, message]) => setError(field, message));
@@ -159,7 +159,7 @@ function initAgencyApplication() {
 
     estimate.querySelector("#modelFitLabel").textContent = likelyFit ? "Likely a strong fit" : "Worth a closer look";
     estimate.querySelector("#modelShare").textContent = `${share}%`;
-    estimate.querySelector("#modelHeadline").textContent = `About ${suitable} of ${sites} sites may suit local-first hosting.`;
+    estimate.querySelector("#modelHeadline").textContent = `About ${suitable} of your ${sites} sites could live on the box.`;
     estimate.querySelector("#modelCurrentCost").textContent = currency.format(spend * 36);
     estimate.querySelector("#modelRiftsBase").textContent = currency.format(2500 + 129 * 36);
     trackAgencyEvent("agency_portfolio_modeled", { likely_fit: likelyFit, suitable_share: share });
@@ -225,7 +225,7 @@ function initAgencyApplication() {
       if (invalidStep) showStep(Number(invalidStep.dataset.formStep));
       window.setTimeout(() => firstInvalid?.focus(), 0);
       status.className = "ag-form-status is-error";
-      status.textContent = "Review the highlighted fields and try again.";
+      status.textContent = "A couple of fields need fixing. They are marked below.";
       return;
     }
 
@@ -253,17 +253,17 @@ function initAgencyApplication() {
         control.disabled = true;
       });
       status.className = "ag-form-status is-success";
-      status.innerHTML = "<strong>Your portfolio is in.</strong> Christopher will review the numbers and reply with an initial fit assessment or a short follow-up question.";
+      status.innerHTML = "<strong>Got it.</strong> Christopher will look at your numbers and reply with a straight answer on fit, or one quick question if something is unclear.";
       status.focus();
     } catch (error) {
       trackAgencyEvent("agency_fit_check_failed");
       submit.disabled = false;
       submit.removeAttribute("aria-busy");
-      submit.innerHTML = 'Send my results <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>';
+      submit.innerHTML = 'Get my fit report <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>';
       status.className = "ag-form-status is-error";
       status.innerHTML = error.code === "storage_not_configured"
-        ? "<strong>Submission storage is not connected yet.</strong> The calculator and API are wired, but this information has not been saved."
-        : 'The form could not be sent. Your answers are still here. Try again or email <a href="mailto:hello@rifts.cloud?subject=Agency%20portfolio%20fit">hello@rifts.cloud</a>.';
+        ? "<strong>We could not save that yet.</strong> The form works, but storage is not connected, so your answers were not kept."
+        : 'That did not send. Your answers are still here, so try again, or email <a href="mailto:hello@rifts.cloud?subject=Agency%20portfolio%20fit">hello@rifts.cloud</a>.';
       status.focus();
     }
   });

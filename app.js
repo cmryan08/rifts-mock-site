@@ -56,16 +56,16 @@ const PLANS = [
 ];
 
 const SITE_TYPE_OPTIONS = [
-  { value: "simple_blog", label: "Simple Blog / Brochure" },
-  { value: "news_magazine", label: "News / Magazine Site" },
-  { value: "portfolio_gallery", label: "Portfolio / Showcase" },
-  { value: "media_heavy", label: "Media-Heavy (Podcast / Video)" },
-  { value: "woocommerce", label: "WooCommerce Store" },
-  { value: "ecommerce_other", label: "Other E-commerce Plugin (EDD, Shopify Buy Button)" },
-  { value: "membership_community", label: "Membership / Community" },
-  { value: "lms_courses", label: "LMS / Online Courses" },
-  { value: "multisite_network", label: "Multisite Network" },
-  { value: "custom_other", label: "Custom / Other" },
+  { value: "simple_blog", label: "Simple blog or brochure site" },
+  { value: "news_magazine", label: "News or magazine site" },
+  { value: "portfolio_gallery", label: "Portfolio or photo gallery" },
+  { value: "media_heavy", label: "Lots of video or audio" },
+  { value: "woocommerce", label: "Online store (WooCommerce)" },
+  { value: "ecommerce_other", label: "Online store (something else)" },
+  { value: "membership_community", label: "Membership or community site" },
+  { value: "lms_courses", label: "Online courses" },
+  { value: "multisite_network", label: "Multisite network" },
+  { value: "custom_other", label: "Something else" },
 ];
 
 function initNavigation() {
@@ -565,8 +565,8 @@ function initCalculator() {
 
     const planName = `${results.plan.provider} ${results.plan.name}`;
     headline.innerHTML = results.overpay > 0
-      ? `<h2>You could cut your hosting to <strong>$${results.plan.price}/mo</strong> with <span class="result-pill">${planName}</span> — a saving of <strong>$${results.overpay.toFixed(0)}/mo</strong>.</h2><p>That's <strong>$${results.savings10yr.toLocaleString()}</strong> kept in your pocket over 10 years.</p>`
-      : `<h2>You're already on a lean plan. The closest match we'd recommend is <span class="result-pill">${planName}</span> at <strong>$${results.plan.price}/mo</strong>.</h2>`;
+      ? `<h2>You're overpaying by <strong>$${results.overpay.toFixed(0)}/mo</strong>. The same power costs <strong>$${results.plan.price}/mo</strong> at <span class="result-pill">${planName}</span>.</h2><p>That's <strong>$${results.savings10yr.toLocaleString()}</strong> you'd keep over 10 years — just by switching hosts.</p>`
+      : `<h2>Your plan is already lean. The closest match we found is <span class="result-pill">${planName}</span> at <strong>$${results.plan.price}/mo</strong>.</h2>`;
 
     // Rent-vs-own TCO. Uses the customer's OWN stated monthly bill, so it's
     // honest: this is literally what they keep paying if nothing changes.
@@ -579,22 +579,22 @@ function initCalculator() {
           <div class="oi-side oi-rent">
             <span class="oi-label">Keep renting</span>
             <span class="oi-fig">$${results.costNow.toLocaleString()}<small>/mo</small></span>
-            <span class="oi-sub">≈ $${Math.round(cs.yr5).toLocaleString()} over 5 years — and it never stops</span>
+            <span class="oi-sub">$${Math.round(cs.yr5).toLocaleString()} over 5 years, and it never stops</span>
           </div>
           <div class="oi-vs">vs</div>
           <div class="oi-side oi-own">
             <span class="oi-label">Own a Mark 1</span>
             <span class="oi-fig">$0<small>/mo</small></span>
-            <span class="oi-sub">One-time purchase · yours forever</span>
+            <span class="oi-sub">Pay once. It's yours.</span>
           </div>
         </div>` : "";
 
     const ownItBlock = `
       <div class="own-it">
         <div class="own-it-copy">
-          <span class="own-it-eyebrow">The smarter move</span>
-          <h3>Stop renting. Own your hosting outright.</h3>
-          <p>Every plan above keeps billing you — month after month, forever. A <strong>Rifts Mark 1</strong> is a one-time purchase you own: no monthly fee, no visit caps, no bandwidth overages, no renewal hikes.</p>
+          <span class="own-it-eyebrow">Or stop paying rent entirely</span>
+          <h3>Switching hosts saves you money. Owning one ends the bill.</h3>
+          <p>Every plan above bills you again next month, forever. A <strong>Rifts Mark 1</strong> is a one-time purchase you own outright: no monthly fee, no visitor caps, no bandwidth overages, no renewal hikes.</p>
           ${rentCompare}
           <a class="own-it-cta" href="https://calendly.com/christopher-_-ryan/cut-your-hosting-costs-strategy-call" target="_blank" rel="noopener noreferrer">See what a Mark 1 costs <span class="arrow">→</span></a>
         </div>
@@ -608,7 +608,7 @@ function initCalculator() {
     const tcoBlock = results.costNow > 0 ? `
       <div class="tco">
         <div class="tco-head">
-          <span>The full picture — keep renting at $${results.costNow.toLocaleString()}/mo and you'll pay…</span>
+          <span>Keep paying $${results.costNow.toLocaleString()}/mo and here's what it costs you…</span>
         </div>
         <div class="tco-grid">
           <div><span>1 year</span><strong>$${Math.round(cs.yr1).toLocaleString()}</strong></div>

@@ -140,12 +140,14 @@
   box-shadow: 0 0 0 5px rgba(242, 92, 42, 0.14);
 }
 
+/* Sized against the hero's own column (~576px at desktop), not the page.
+   At 7.4vw the headline overflowed onto seven very tight lines. */
 .ag-hero h1 {
   max-width: 780px;
   margin-bottom: 28px;
-  font-size: clamp(52px, 7.4vw, 102px);
-  line-height: 0.88;
-  letter-spacing: -0.065em;
+  font-size: clamp(52px, 6vw, 84px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
 }
 
 .ag-hero h1 em {
@@ -1316,12 +1318,19 @@
   box-shadow: 0 0 0 6px rgba(112, 214, 155, 0.12);
 }
 
-.ag-proof-visual img {
+/* The enclosure art is a near-black silhouette that disappeared against the
+   near-black panel. Its alpha channel drives a mask, so the shape fills with
+   brand orange exactly rather than being approximated by a filter chain. */
+.ag-proof-box {
   position: relative;
   z-index: 1;
+  display: block;
   width: min(68%, 270px);
+  aspect-ratio: 420 / 223;
   margin: 42px auto 34px;
-  filter: contrast(1.06);
+  background: var(--ag-orange);
+  -webkit-mask: url("../assets/rifts-box.png") center / contain no-repeat;
+  mask: url("../assets/rifts-box.png") center / contain no-repeat;
 }
 
 .ag-proof-log {
@@ -2203,4 +2212,75 @@
   .ag-cloud {
     transition: none;
   }
+}
+
+/* Closing CTA — the last chance to send people back to the calculator. */
+
+.ag-apply-cta {
+  width: min(760px, 100%);
+  margin-inline: auto;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.ag-apply-cta .ag-index {
+  color: rgba(255, 253, 248, 0.72);
+}
+
+.ag-apply-cta > p {
+  margin-inline: auto;
+}
+
+.ag-apply-cta .ag-apply-assurances {
+  justify-content: center;
+  margin-top: 28px;
+  text-align: left;
+}
+
+.ag-apply-cta .ag-actions {
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.ag-apply-cta .ag-button-primary {
+  background: var(--ag-white);
+  color: var(--ag-ink);
+  box-shadow: 0 10px 24px rgba(23, 22, 17, 0.16);
+}
+
+.ag-apply-cta .ag-button-primary:hover {
+  background: var(--ag-paper);
+  box-shadow: 0 13px 28px rgba(23, 22, 17, 0.22);
+}
+
+@media (max-width: 720px) {
+  .ag-apply-cta .ag-apply-assurances span {
+    display: inline-block;
+  }
+}
+
+/* Two-column sections hand the heading a narrow column (~370-570px), where the
+   full-width display size wrapped to four and five lines. Scale to the column. */
+
+.ag-model-layout .ag-section-intro h2,
+.ag-faq-layout .ag-section-intro h2 {
+  font-size: clamp(32px, 3.3vw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.038em;
+}
+
+.ag-safety-copy h2,
+.ag-proof-copy h2 {
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+}
+
+.ag-proof-caption {
+  position: relative;
+  z-index: 2;
+  margin: 14px 2px 0;
+  color: rgba(255, 253, 248, 0.45);
+  font-size: 11px;
+  line-height: 1.45;
 }
